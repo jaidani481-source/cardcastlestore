@@ -1,8 +1,8 @@
 /**
  * CardCastle Store review API.
  * Bind this script to the reviews spreadsheet, then deploy it as a web app.
- * Reviews are added with Status=Pending. Set Status to Approved in the sheet
- * to publish a review on the store website.
+ * Reviews are added with Status=Pending. Associate media with its review row,
+ * set Status to Approved, then run publishApprovedReviewMedia() to publish it.
  */
 const SHEET_NAME = 'Reviews';
 const MEDIA_DRAFTS_SHEET_NAME = 'Review Media Drafts';
@@ -105,15 +105,15 @@ function getApprovedReviews_() {
   headers.forEach((header, index) => { col[header] = index; });
 
   return values.slice(1)
-    .filter(row => String(row[col.Status != null ? col.Status : 5] || '').trim().toLowerCase() === 'approved')
-    .map(row => {
+    .map((row, index) => ({ row: row, sheetRow: index + 2 }))
+    .filter(entry => String(entry.row[col.Status != null ? col.Status : 5] || '').trim().toLowerCase() === 'approved')
+    .map(entry => {
+      const row = entry.row;
       const id = row[col['Review ID'] != null ? col['Review ID'] : 6];
       if (!id || String(id).trim().toLowerCase() === 'approved') return null;
-      let photos = [];
+      const photos = getReviewPhotoUrls_(sheet, row, entry.sheetRow, headers, col);
       let videos = [];
-      const photoCol = col['Photo URLs'];
       const videoCol = col['Video URLs'];
-      try { photos = JSON.parse(photoCol != null ? row[photoCol] || '[]' : '[]'); } catch (_) {}
       try { videos = JSON.parse(videoCol != null ? row[videoCol] || '[]' : '[]'); } catch (_) {}
       const createdAt = row[col['Created At'] != null ? col['Created At'] : 0];
       return {
@@ -134,6 +134,52 @@ function getApprovedReviews_() {
       };
     })
     .filter(Boolean);
+}
+
+function getReviewPhotoUrls_(sheet, row, sheetRow, headers, col) {
+  const urls = [];
+  const addUrls = value => {
+    if (Array.isArray(value)) {
+      value.forEach(addUrls);
+      return;
+    }
+    if (value && typeof value === 'object') {
+      ['url', 'previewUrl', 'photo', 'photos'].forEach(key => {
+        if (value[key]) addUrls(value[key]);
+      });
+      return;
+    }
+    if (typeof value !== 'string' || !value.trim()) return;
+    const text = value.trim();
+    if (text.charAt(0) === '[' || text.charAt(0) === '{') {
+      try {
+        addUrls(JSON.parse(text));
+        return;
+      } catch (_) {}
+    }
+    const matches = text.match(/https?:\/\/[^\s"'<>]+/gi) || [];
+    matches.forEach(url => {
+      const cleaned = url.replace(/[),.;\]}]+$/, '');
+      if (cleaned) urls.push(driveThumbnailUrl_(cleaned));
+    });
+  };
+
+  ['Photo URLs', 'Photo URL', 'Customer Media'].forEach(header => {
+    if (col[header] != null) addUrls(row[col[header]]);
+  });
+
+  headers.forEach((header, index) => {
+    if (!/^(?:Media|Photo)\s*\d+\s*(?:Preview|Open|URL|Link)?$/i.test(header)) return;
+    addUrls(row[index]);
+    const cell = sheet.getRange(sheetRow, index + 1);
+    addUrls(cell.getFormula());
+    const richText = cell.getRichTextValue();
+    if (!richText) return;
+    addUrls(richText.getLinkUrl());
+    richText.getRuns().forEach(run => addUrls(run.getLinkUrl()));
+  });
+
+  return Array.from(new Set(urls));
 }
 
 function getReviewInteractions_(reviewIdValue, actorIdValue) {
@@ -472,10 +518,11 @@ function publishApprovedReviewMedia() {
   let filesShared = 0;
   const sharedIds = {};
 
-  values.slice(1).forEach(row => {
+  values.slice(1).forEach((row, index) => {
     if (String(row[col.Status] || '').trim().toLowerCase() !== 'approved') return;
     approvedRows++;
 
+    const approvedMediaUrls = getReviewPhotoUrls_(sheet, row, index + 2, headers, col);
     ['Photo URLs', 'Video URLs'].forEach(header => {
       parseJsonArray_(row[col[header]]).forEach(url => {
         const fileId = driveFileId_(url);
@@ -488,6 +535,16 @@ function publishApprovedReviewMedia() {
         sharedIds[fileId] = true;
         filesShared++;
       });
+    });
+    approvedMediaUrls.forEach(url => {
+      const fileId = driveFileId_(url);
+      if (!fileId || sharedIds[fileId]) return;
+      DriveApp.getFileById(fileId).setSharing(
+        DriveApp.Access.ANYONE_WITH_LINK,
+        DriveApp.Permission.VIEW
+      );
+      sharedIds[fileId] = true;
+      filesShared++;
     });
   });
 

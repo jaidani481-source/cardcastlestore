@@ -2792,6 +2792,12 @@
     return /^https?:\/\//i.test(text) || /^data:image\//i.test(text) ? [text] : [];
   }
 
+  function normalizeReviewPhotoUrl(value){
+    const url = String(value || '').trim();
+    const driveLink = url.match(/^https?:\/\/drive\.google\.com\/(?:file\/d\/|open\?(?:[^#]*&)?id=|uc\?(?:[^#]*&)?id=|thumbnail\?(?:[^#]*&)?id=)([\w-]+)/i);
+    return driveLink ? 'https://drive.google.com/thumbnail?id=' + driveLink[1] + '&sz=w1000' : url;
+  }
+
   function normalizeReviewResponse(response){
     const source = Array.isArray(response) ? response
       : response && Array.isArray(response.data) ? response.data
@@ -2973,7 +2979,7 @@
         if(photoValue) photos.push(photoValue);
       }
     }
-    photos = photos.map(value => String(value).trim()).filter(value => /^https?:\/\//i.test(value) || /^data:image\//i.test(value));
+    photos = photos.map(normalizeReviewPhotoUrl).filter(value => /^https?:\/\//i.test(value) || /^data:image\//i.test(value));
     const nameLanguageClass = /[\u0600-\u06FF]/.test(String(name)) ? ' is-arabic' : '';
     const commentLanguageClass = /[\u0600-\u06FF]/.test(String(comment)) ? ' is-arabic' : '';
     const hasPhoto = photos.length > 0;
