@@ -964,6 +964,8 @@
     mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
   }
   .reviews-carousel-shell{position:relative;}
+  /* Holds the space until reviews arrive, so menu links below land correctly. */
+  .reviews-carousel-shell.is-pending{min-height:510px;}
   .reviews-carousel-toggle{position:absolute;right:22px;bottom:8px;z-index:120;display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:36px;padding:0 12px;border:1px solid rgba(232,189,74,.4);border-radius:999px;background:rgba(18,18,18,.9);color:#e8bd4a;font:700 15px/1 'Manrope',sans-serif;cursor:pointer;pointer-events:auto;}
   .reviews-carousel-toggle:hover,.reviews-carousel-toggle:focus-visible{border-color:#e8bd4a;background:#211a0e;outline:2px solid rgba(232,189,74,.3);outline-offset:2px;}
   .reviews-carousel-viewport.is-dragging{cursor:grabbing;user-select:none;}
@@ -1491,6 +1493,40 @@
     .cart-drawer{width:100%;}
     .cart-body,.cart-footer{padding-left:16px;padding-right:16px;}
     .checkout-field input,.checkout-field select{font-size:16px;}
+  }
+  /* ===== PHONES: light rendering =====
+     iOS kills the page when its layers use too much memory. On touch screens we
+     drop the blurs, the 3D layers and the endless review animation. */
+  @media(max-width:860px),(hover:none) and (pointer:coarse){
+    .navbar{background:rgba(10,10,10,.96);backdrop-filter:none;-webkit-backdrop-filter:none;}
+    .game-card .card-inner,.product-gallery-dots,.product-badge,.badge-overlay,.wallet-banner,.wallet-badge{backdrop-filter:none;-webkit-backdrop-filter:none;}
+    .product-gallery-dots{background:rgba(12,12,12,.8);}
+    .hero::before,.hero::after{filter:none;width:60vw;}
+    .hero::before{left:-34vw;background:radial-gradient(closest-side,rgba(140,47,57,.22),transparent);}
+    .hero::after{right:-34vw;background:radial-gradient(closest-side,rgba(229,184,66,.16),transparent);}
+    .deck-stack::before,.wallet-banner::before,.wallet-banner::after{filter:none;}
+    #wallet-banner.banner-frame{will-change:auto;transform:none;}
+    #wallet-banner .badge-glow,#wallet-banner .reward-gift{animation:none;}
+
+    .reviews-carousel-viewport{
+      overflow-x:auto;overflow-y:hidden;
+      perspective:none;cursor:auto;
+      touch-action:auto;
+      scroll-snap-type:x proximity;
+      scroll-padding-left:18px;
+      scrollbar-width:none;
+      -webkit-mask-image:none;mask-image:none;
+    }
+    .reviews-carousel-viewport::-webkit-scrollbar{display:none;}
+    .reviews-carousel-toggle{display:none;}
+    #reviews-3d-carousel{animation:none;transform:none;transform-style:flat;will-change:auto;}
+    .reviews-carousel-group{padding-right:0;}
+    .review-card{flex-basis:clamp(230px,63vw,300px);transform:none;transform-style:flat;perspective:none;scroll-snap-align:start;}
+    .review-card-inner,.review-card.is-flipped .review-card-inner{transform:none;transform-style:flat;transition:none;}
+    .review-card-face{backface-visibility:visible;-webkit-backface-visibility:visible;}
+    .review-card-back{display:none;transform:none;}
+    .review-card.is-flipped .review-card-back{display:flex;}
+    .review-card.is-flipped .review-card-front{visibility:hidden;}
   }
 </style>
 <base target="_blank">
@@ -2038,7 +2074,7 @@
         </div>
       </template>
 
-      <div class="reviews-carousel-shell">
+      <div class="reviews-carousel-shell is-pending">
         <div class="reviews-carousel-viewport" id="reviews-carousel-viewport" hidden>
           <div id="reviews-3d-carousel" aria-label="Customer reviews" aria-live="off"></div>
         </div>
@@ -2498,9 +2534,10 @@
         if(original) original.click();
       });
     });
-    document.body.appendChild(clone);
+    var lightMode = window.matchMedia('(max-width:860px),(hover:none) and (pointer:coarse)').matches;
+    if(!lightMode) document.body.appendChild(clone);
 
-    var roots = [stack,clone];
+    var roots = lightMode ? [stack] : [stack,clone];
     var allDecks = [];
     roots.forEach(function(root){
       root.querySelectorAll('.deck').forEach(function(deck){
@@ -2590,8 +2627,10 @@
       targetRotation = progress*360 + snapOffset;
       if(!frame) frame=window.requestAnimationFrame(animate);
     }
-    function onScroll(){
+    function onScroll(event){
       if(scrollFrame) return;
+      /* On phones, skip all measuring once the hero is well above the screen. */
+      if(lightMode && event && event.type === 'scroll' && stageEnd && window.scrollY > stageEnd + window.innerHeight) return;
       scrollFrame=window.requestAnimationFrame(function(){
         scrollFrame=0;
         update();
@@ -2747,6 +2786,8 @@
   let activeCommentReviewId = '';
   let commentsReturnFocus = null;
   let apiCallbackSequence = 0;
+  /* Must match the "PHONES: light rendering" media query in the stylesheet. */
+  const lightMode = window.matchMedia('(max-width:860px),(hover:none) and (pointer:coarse)').matches;
 
   function requestApi(parameters, onSuccess, onFailure){
     const query = new URLSearchParams(parameters);
@@ -2798,6 +2839,11 @@
     return driveLink ? 'https://drive.google.com/thumbnail?id=' + driveLink[1] + '&sz=w1000' : url;
   }
 
+  /* The avatar is 54px wide, so it does not need the full photo. */
+  function reviewAvatarUrl(url){
+    return url.replace(/^(https:\/\/drive\.google\.com\/thumbnail\?id=[\w-]+&sz=)w1000$/, '$1w200');
+  }
+
   function normalizeReviewResponse(response){
     const source = Array.isArray(response) ? response
       : response && Array.isArray(response.data) ? response.data
@@ -2837,8 +2883,11 @@
   }
 
   /* Apps Script ContentService lacks reliable CORS headers, so use its JSONP callback for reads. */
+  function releaseReviewSpace(){
+    carouselViewport.parentElement.classList.remove('is-pending');
+  }
   function loadFromBackend(){
-    if(!usingBackend){ render(); return; }
+    if(!usingBackend){ releaseReviewSpace(); render(); return; }
     if(emptyState){
       emptyState.textContent = 'Loading customer reviews…';
       emptyState.hidden = false;
@@ -2846,9 +2895,11 @@
     requestApi({}, data => {
       try{
         reviews = normalizeReviewResponse(data).filter(item => item.status === 'approved');
+        releaseReviewSpace();
         render();
       } catch(error){
         console.error(error);
+        releaseReviewSpace();
         if(emptyState){
           emptyState.textContent = 'Could not read the reviews right now. Please refresh and try again.';
           emptyState.hidden = false;
@@ -2857,6 +2908,7 @@
       }
     }, error => {
       console.error(error);
+      releaseReviewSpace();
       if(emptyState){
         emptyState.textContent = 'Could not load reviews. Check your connection and refresh the page.';
         emptyState.hidden = false;
@@ -2920,8 +2972,21 @@
     return actorId;
   }
 
-  loadFromBackend();
-  checkInteractionApi();
+  function startReviews(){
+    loadFromBackend();
+    checkInteractionApi();
+  }
+  /* Reviews sit far down the page: fetch them when the visitor gets close. */
+  if(!('IntersectionObserver' in window) || /^#review-/.test(window.location.hash)){
+    startReviews();
+  } else {
+    const reviewsObserver = new IntersectionObserver(entries => {
+      if(!entries.some(entry => entry.isIntersecting)) return;
+      reviewsObserver.disconnect();
+      startReviews();
+    }, {rootMargin:'1500px 0px'});
+    reviewsObserver.observe(section);
+  }
 
   /* ---- dynamic render: approved Google Sheets reviews in the 3D carousel ---- */
   const productCategories = {
@@ -2984,11 +3049,11 @@
     const commentLanguageClass = /[\u0600-\u06FF]/.test(String(comment)) ? ' is-arabic' : '';
     const hasPhoto = photos.length > 0;
     const buyerPhoto = hasPhoto
-      ? '<img src="' + esc(photos[0]) + '" alt="' + esc('Buyer photo from ' + name) + '" loading="lazy" decoding="async">'
+      ? '<img src="' + esc(reviewAvatarUrl(photos[0])) + '" alt="' + esc('Buyer photo from ' + name) + '" loading="lazy" decoding="async">'
       : esc(Array.from(name.trim())[0] || 'C');
     const customerLabel = name + (city ? ' • ' + city + ' 📍' : ' • Verified Buyer');
     const photoBack = hasPhoto
-      ? '<img class="review-photo-full" src="' + esc(photos[0]) + '" alt="' + esc('Full buyer photo from ' + name) + '" loading="lazy" decoding="async">'
+      ? '<img class="review-photo-full" data-src="' + esc(photos[0]) + '" alt="' + esc('Full buyer photo from ' + name) + '" loading="lazy" decoding="async">'
       : '<div class="review-photo-missing">No buyer photo was provided.</div>';
     return '<article class="review-card" data-review-id="' + esc(review.id) + '" data-rating="' + esc(ratingValue) + '">'
       + '<div class="review-card-inner">'
@@ -3068,32 +3133,47 @@
     }
   }
 
-  function refreshAllInteractions(){
-    if(interactionRefreshRunning) return;
-    const mainGroup = carousel.querySelector('.reviews-carousel-group:not([aria-hidden])');
-    if(!mainGroup) return;
-    const seen = new Set();
-    const reviewIds = [];
-    mainGroup.querySelectorAll('.review-card').forEach(card => {
-      const reviewId = card.getAttribute('data-review-id');
-      if(!reviewId || seen.has(reviewId)) return;
-      seen.add(reviewId);
-      reviewIds.push(reviewId);
-    });
-    if(!reviewIds.length) return;
+  /* Likes and comments are requested one review at a time, and only for cards the
+     visitor can see. Asking for all of them on load kept the page "loading". */
+  let interactionObserver = null;
+  let interactionQueue = [];
+  function loadNextInteraction(){
+    if(interactionRefreshRunning || !interactionQueue.length) return;
     interactionRefreshRunning = true;
-    let index = 0;
-    const loadNext = () => {
-      if(index >= reviewIds.length){
-        interactionRefreshRunning = false;
-        return;
-      }
-      refreshReviewInteractions(reviewIds[index++], loadNext, error => {
-        console.error(error);
-        setTimeout(loadNext, 250);
-      });
+    const done = () => {
+      interactionRefreshRunning = false;
+      loadNextInteraction();
     };
-    loadNext();
+    refreshReviewInteractions(interactionQueue.shift(), done, error => {
+      console.error(error);
+      setTimeout(done, 250);
+    });
+  }
+
+  function refreshAllInteractions(){
+    if(interactionObserver) interactionObserver.disconnect();
+    interactionQueue = [];
+    const requested = new Set();
+    const request = card => {
+      const reviewId = card.getAttribute('data-review-id');
+      if(!reviewId || requested.has(reviewId)) return;
+      requested.add(reviewId);
+      interactionQueue.push(reviewId);
+      loadNextInteraction();
+    };
+    const cards = carousel.querySelectorAll('.review-card');
+    if(!('IntersectionObserver' in window)){
+      cards.forEach(request);
+      return;
+    }
+    interactionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if(!entry.isIntersecting) return;
+        interactionObserver.unobserve(entry.target);
+        request(entry.target);
+      });
+    });
+    cards.forEach(card => interactionObserver.observe(card));
   }
 
   /* One delegated listener handles photos added on every render. */
@@ -3374,6 +3454,12 @@
       const front = card.querySelector('.review-card-front');
       card.classList.toggle('is-flipped', flipped);
       if(back) back.inert = !flipped;
+      /* The full photo is only downloaded when the customer asks for it. */
+      const fullPhoto = flipped && back ? back.querySelector('img[data-src]') : null;
+      if(fullPhoto){
+        fullPhoto.src = fullPhoto.getAttribute('data-src');
+        fullPhoto.removeAttribute('data-src');
+      }
       if(front) front.inert = flipped;
       card.querySelectorAll('[data-review-flip]').forEach(button => {
         button.setAttribute('aria-expanded', String(flipped));
@@ -3412,7 +3498,9 @@
     const visible = source.slice().reverse();
     const cards = visible.map(cardMarkup).join('');
     carousel.innerHTML = visible.length
-      ? '<div class="reviews-carousel-group">' + cards + '</div><div class="reviews-carousel-group" aria-hidden="true">' + cards + '</div>'
+      ? '<div class="reviews-carousel-group">' + cards + '</div>'
+        /* The second copy only exists for the endless loop, which phones do not run. */
+        + (lightMode ? '' : '<div class="reviews-carousel-group" aria-hidden="true">' + cards + '</div>')
       : '';
     const visualDuplicate = carousel.querySelector('.reviews-carousel-group[aria-hidden="true"]');
     if(visualDuplicate) visualDuplicate.querySelectorAll('button,a,[tabindex]').forEach(element => element.setAttribute('tabindex', '-1'));
@@ -3435,9 +3523,11 @@
         card.getAttribute('data-review-id') === targetReviewId
       );
       if(targetCard){
-        carousel.style.animation = 'none';
-        const group = targetCard.parentElement;
-        carousel.style.transform = 'translateX(-' + (targetCard.offsetLeft + (group ? group.offsetLeft : 0)) + 'px)';
+        if(!lightMode){
+          carousel.style.animation = 'none';
+          const group = targetCard.parentElement;
+          carousel.style.transform = 'translateX(-' + (targetCard.offsetLeft + (group ? group.offsetLeft : 0)) + 'px)';
+        }
         targetCard.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
       }
     }
