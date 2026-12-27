@@ -664,23 +664,6 @@
     transform:scale(1.12);
     transition:opacity .26s ease, transform .26s cubic-bezier(.34,1.56,.64,1);
   }
-  .badge-value{
-    font-family:'Manrope',monospace;
-    font-size:11px;letter-spacing:0.06em;
-    background:rgba(20,17,13,0.55);
-    color:var(--brass-bright);
-    padding:6px 12px;
-    border-radius:999px;
-    border:1px solid rgba(241,233,216,0.25);
-  }
-  .badge-overlay{
-    position:absolute;
-    top:16px;left:16px;
-    z-index:2;
-    backdrop-filter:blur(6px);
-    -webkit-backdrop-filter:blur(6px);
-  }
-
   .card-content{padding:26px 26px 28px;display:flex;flex-direction:column;flex:1;cursor:pointer;}
   .card-title{
     font-family:'Manrope','Manrope',sans-serif;
@@ -694,6 +677,8 @@
   .product-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;color:var(--muted);font-size:12px;}
   .product-category{color:var(--brass-bright);font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
   .product-rating{white-space:nowrap;color:#f8df91;display:inline-flex;align-items:center;gap:5px;}
+  /* a product with no real review hides its rating instead of showing an invented score */
+  .product-rating[hidden]{display:none;}
   .product-rating .stars{letter-spacing:1px;font-size:12.5px;}
   .product-rating b{color:var(--parchment);font-weight:800;}
   .card-price{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;font-family:'Tajawal','Manrope',sans-serif;}
@@ -1627,7 +1612,7 @@
               <h3 class="card-title">Love Memories</h3>
               <div class="product-meta">
                 <span class="product-category">Couples &amp; Romance</span>
-                <span class="product-rating" aria-label="Rated 4.9 out of 5"><span class="stars" aria-hidden="true">⭐⭐⭐⭐⭐</span><b>4.9</b> (3 reviews)</span>
+                <span class="product-rating" hidden></span>
               </div>
               <div class="card-price">
                 <del>249 DH</del>
@@ -1654,7 +1639,7 @@
               <h3 class="card-title">Love Whispers</h3>
               <div class="product-meta">
                 <span class="product-category">Couples &amp; Romance</span>
-                <span class="product-rating" aria-label="Rated 4.8 out of 5"><span class="stars" aria-hidden="true">⭐⭐⭐⭐⭐</span><b>4.8</b> (5 reviews)</span>
+                <span class="product-rating" hidden></span>
               </div>
               <div class="card-price">
                 <del>249 DH</del>
@@ -1681,7 +1666,7 @@
               <h3 class="card-title">88 Great Conversation Starters</h3>
               <div class="product-meta">
                 <span class="product-category">Couples &amp; Romance</span>
-                <span class="product-rating" aria-label="Rated 4.9 out of 5"><span class="stars" aria-hidden="true">⭐⭐⭐⭐⭐</span><b>4.9</b> (6 reviews)</span>
+                <span class="product-rating" hidden></span>
               </div>
               <div class="card-price">
                 <del>269 DH</del>
@@ -1708,7 +1693,7 @@
               <h3 class="card-title">Couple Connection Cards</h3>
               <div class="product-meta">
                 <span class="product-category">Couples &amp; Romance</span>
-                <span class="product-rating" aria-label="Rated 4.8 out of 5"><span class="stars" aria-hidden="true">⭐⭐⭐⭐⭐</span><b>4.8</b> (3 reviews)</span>
+                <span class="product-rating" hidden></span>
               </div>
               <div class="card-price">
                 <del>249 DH</del>
@@ -1735,7 +1720,7 @@
               <h3 class="card-title">Couples Chat</h3>
               <div class="product-meta">
                 <span class="product-category">Couples &amp; Romance</span>
-                <span class="product-rating" aria-label="Rated 4.7 out of 5"><span class="stars" aria-hidden="true">⭐⭐⭐⭐⭐</span><b>4.7</b> (7 reviews)</span>
+                <span class="product-rating" hidden></span>
               </div>
               <div class="card-price">
                 <del>239 DH</del>
@@ -1762,7 +1747,7 @@
               <h3 class="card-title">Soulmate Question Deck</h3>
               <div class="product-meta">
                 <span class="product-category">Couples &amp; Romance</span>
-                <span class="product-rating" aria-label="Rated 4.9 out of 5"><span class="stars" aria-hidden="true">⭐⭐⭐⭐⭐</span><b>4.9</b> (4 reviews)</span>
+                <span class="product-rating" hidden></span>
               </div>
               <div class="card-price">
                 <del>249 DH</del>
@@ -1789,7 +1774,7 @@
               <h3 class="card-title">Date Night Code</h3>
               <div class="product-meta">
                 <span class="product-category">Couples &amp; Romance</span>
-                <span class="product-rating" aria-label="Rated 4.8 out of 5"><span class="stars" aria-hidden="true">⭐⭐⭐⭐⭐</span><b>4.8</b> (8 reviews)</span>
+                <span class="product-rating" hidden></span>
               </div>
               <div class="card-price">
                 <del>249 DH</del>
@@ -1816,7 +1801,7 @@
               <h3 class="card-title">How Well Do You Know Me?</h3>
               <div class="product-meta">
                 <span class="product-category">Friends &amp; Parties</span>
-                <span class="product-rating" aria-label="Rated 4.9 out of 5"><span class="stars" aria-hidden="true">⭐⭐⭐⭐⭐</span><b>4.9</b> (5 reviews)</span>
+                <span class="product-rating" hidden></span>
               </div>
               <div class="card-price">
                 <del>249 DH</del>
@@ -1843,7 +1828,7 @@
               <h3 class="card-title">Think Fast!</h3>
               <div class="product-meta">
                 <span class="product-category">Friends &amp; Parties</span>
-                <span class="product-rating" aria-label="Rated 4.8 out of 5"><span class="stars" aria-hidden="true">⭐⭐⭐⭐⭐</span><b>4.8</b> (6 reviews)</span>
+                <span class="product-rating" hidden></span>
               </div>
               <div class="card-price">
                 <del>249 DH</del>
@@ -1870,7 +1855,7 @@
               <h3 class="card-title">She Is</h3>
               <div class="product-meta">
                 <span class="product-category">Deep Chats</span>
-                <span class="product-rating" aria-label="Rated 4.9 out of 5"><span class="stars" aria-hidden="true">⭐⭐⭐⭐⭐</span><b>4.9</b> (3 reviews)</span>
+                <span class="product-rating" hidden></span>
               </div>
               <div class="card-price">
                 <del>239 DH</del>
@@ -1897,7 +1882,7 @@
               <h3 class="card-title">Let's Dig Deeper</h3>
               <div class="product-meta">
                 <span class="product-category">Deep Chats</span>
-                <span class="product-rating" aria-label="Rated 4.8 out of 5"><span class="stars" aria-hidden="true">⭐⭐⭐⭐⭐</span><b>4.8</b> (7 reviews)</span>
+                <span class="product-rating" hidden></span>
               </div>
               <div class="card-price">
                 <del>249 DH</del>
@@ -1919,19 +1904,19 @@
           <div class="card-inner">
             <div class="card-image-wrapper" data-images="[&quot;images/ChatGPT%20Image%2025%20sept.%202026,%2021_43_59.png&quot;]">
               <img src="images/ChatGPT%20Image%2025%20sept.%202026,%2021_43_59.png" alt="The Royal Full Bundle pack" class="card-img" loading="lazy" decoding="async">
-              <span class="badge-value badge-overlay free-shipping-badge">Free shipping · Best value</span>
             </div>
             <div class="card-content">
               <h3 class="card-title">The Royal Full Bundle</h3>
               <div class="product-meta">
                 <span class="product-category">Complete collection</span>
-                <span class="product-rating" aria-label="Rated 5.0 out of 5"><span class="stars" aria-hidden="true">⭐⭐⭐⭐⭐</span><b>5.0</b> (4 reviews)</span>
+                <span class="product-rating" hidden></span>
               </div>
               <div class="card-price">
                 <del>699 DH</del>
                 <strong>549 DH</strong>
                 <span class="price-save">Choose 4 cards</span>
               </div>
+              <span class="free-shipping-badge">Free shipping included</span>
               <div class="card-tags">
                 <span class="tag">4 CARDS</span>
                 <span class="tag">YOUR CHOICE</span>
@@ -2333,19 +2318,21 @@
     'Date Night Code':249,'How Well Do You Know Me?':249,'Think Fast!':249,
     'She Is':239,"Let's Dig Deeper":249,'The Royal Full Bundle':699
   };
+  /* Ratings are NOT stored here: they come from the real reviews backend
+     (see window.CardCastleProductRatings below). Only category + badge are editorial. */
   const productMeta = {
-    'Love Memories':{category:'Couples & Romance',rating:'4.9',reviews:'3',badge:'🔥 Best seller'},
-    'Love Whispers':{category:'Couples & Romance',rating:'4.8',reviews:'5',badge:'✨ Popular'},
-    '88 Great Conversation Starters':{category:'Couples & Romance',rating:'4.9',reviews:'6',badge:'❤️ For couples'},
-    'Couple Connection Cards':{category:'Couples & Romance',rating:'4.8',reviews:'3',badge:'💛 New favorite'},
-    'Couples Chat':{category:'Couples & Romance',rating:'4.7',reviews:'7',badge:'💬 Easy start'},
-    'Soulmate Question Deck':{category:'Couples & Romance',rating:'4.9',reviews:'4',badge:'🌙 Deep connection'},
-    'Date Night Code':{category:'Couples & Romance',rating:'4.8',reviews:'8',badge:'🔥 Best seller'},
-    'How Well Do You Know Me?':{category:'Friends & Parties',rating:'4.9',reviews:'5',badge:'🎉 Party pick'},
-    'Think Fast!':{category:'Friends & Parties',rating:'4.8',reviews:'6',badge:'⚡ Crowd favorite'},
-    'She Is':{category:'Deep Chats',rating:'4.9',reviews:'3',badge:'🌿 Mindful pick'},
-    "Let's Dig Deeper":{category:'Deep Chats',rating:'4.8',reviews:'7',badge:'🧠 Go deeper'},
-    'The Royal Full Bundle':{category:'Choose 4 cards',rating:'5.0',reviews:'4',badge:'👑 Best value'}
+    'Love Memories':{category:'Couples & Romance',badge:'🔥 Best seller'},
+    'Love Whispers':{category:'Couples & Romance',badge:'✨ Popular'},
+    '88 Great Conversation Starters':{category:'Couples & Romance',badge:'❤️ For couples'},
+    'Couple Connection Cards':{category:'Couples & Romance',badge:'💛 New favorite'},
+    'Couples Chat':{category:'Couples & Romance',badge:'💬 Easy start'},
+    'Soulmate Question Deck':{category:'Couples & Romance',badge:'🌙 Deep connection'},
+    'Date Night Code':{category:'Couples & Romance',badge:'🔥 Best seller'},
+    'How Well Do You Know Me?':{category:'Friends & Parties',badge:'🎉 Party pick'},
+    'Think Fast!':{category:'Friends & Parties',badge:'⚡ Crowd favorite'},
+    'She Is':{category:'Deep Chats',badge:'🌿 Mindful pick'},
+    "Let's Dig Deeper":{category:'Deep Chats',badge:'🧠 Go deeper'},
+    'The Royal Full Bundle':{category:'Choose 4 cards',badge:'👑 Best value'}
   };
   const drawer = document.getElementById('cart-drawer');
   const backdrop = document.getElementById('cart-backdrop');
@@ -2377,7 +2364,7 @@
     const name = card.querySelector('.card-title').textContent.trim();
     const tags = card.querySelector('.card-tags');
     if(!tags || !prices[name]) return;
-    const meta = productMeta[name] || {category:'Card game',rating:'4.8',reviews:'3',badge:'Popular'};
+    const meta = productMeta[name] || {category:'Card game',badge:'Popular'};
     const imageWrapper = card.querySelector('.card-image-wrapper');
     if(!imageWrapper.querySelector('.product-badge')){
       const badge = document.createElement('span');
@@ -2394,7 +2381,9 @@
       productMetaRow.className = 'product-meta';
       tags.parentNode.insertBefore(productMetaRow, tags);
     }
-    productMetaRow.innerHTML = '<span class="product-category">'+meta.category+'</span><span class="product-rating" aria-label="Rated '+meta.rating+' out of 5"><span class="stars" aria-hidden="true">⭐⭐⭐⭐⭐</span><b>'+meta.rating+'</b> ('+meta.reviews+' reviews)</span>';
+    // The rating span starts empty + hidden on purpose: it is filled in only once the
+    // reviews backend has answered, so no card ever shows a score nobody left.
+    productMetaRow.innerHTML = '<span class="product-category">'+meta.category+'</span><span class="product-rating" hidden></span>';
     let price = card.querySelector('.card-price');
     if(!price){
       price = document.createElement('div');
@@ -2403,15 +2392,83 @@
     }
     const save = Math.round((1 - prices[name] / oldPrices[name]) * 100);
     price.innerHTML = '<del>'+oldPrices[name]+' DH</del><strong>'+prices[name]+' DH</strong><span class="price-save">Save '+save+'%</span>';
-    if(name !== 'The Royal Full Bundle' && !card.querySelector('.free-shipping-badge')){
-      const badge = document.createElement('span');
-      badge.className = 'free-shipping-badge';
-      badge.textContent = 'Free shipping on 350 DH+ orders';
-      price.insertAdjacentElement('afterend', badge);
+    // One free-shipping pill per card, under the price. A deck that already clears the
+    // threshold on its own (the bundle) says so instead of quoting the threshold.
+    let shippingBadge = card.querySelector('.free-shipping-badge');
+    if(!shippingBadge){
+      shippingBadge = document.createElement('span');
+      shippingBadge.className = 'free-shipping-badge';
+      price.insertAdjacentElement('afterend', shippingBadge);
     }
+    shippingBadge.textContent = prices[name] >= shippingThreshold
+      ? 'Free shipping included'
+      : 'Free shipping on ' + shippingThreshold + ' DH+ orders';
     const orderButton = card.querySelector('.btn-order');
     orderButton.innerHTML = 'Add to Cart<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   });
+
+  /* ---- real product ratings, driven by the approved reviews in the backend ----
+     The reviews module calls window.CardCastleProductRatings.apply(reviews) once the
+     Google Sheet has answered. Until then (and if the request fails) every rating stays
+     hidden — a product with zero real reviews shows no rating at all. */
+  const ratingKey = value => String(value == null ? '' : value)
+    .toLowerCase()
+    .replace(/[\u2018\u2019\u02bc`]/g, "'")
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+  const ratingTargets = new Map();
+  document.querySelectorAll('#game-grid .game-card').forEach(card => {
+    const title = card.querySelector('.card-title');
+    const ratingElement = card.querySelector('.product-rating');
+    if(!title || !ratingElement) return;
+    const key = ratingKey(title.textContent);
+    if(!key) return;
+    if(!ratingTargets.has(key)) ratingTargets.set(key, []);
+    ratingTargets.get(key).push(ratingElement);
+  });
+  function hideRating(element){
+    element.hidden = true;
+    element.innerHTML = '';
+    element.removeAttribute('aria-label');
+  }
+  function showRating(element, average, reviewCount){
+    const display = (Math.round(average * 10) / 10).toFixed(1);
+    const filledStars = Math.min(5, Math.max(1, Math.round(average)));
+    const label = reviewCount === 1 ? '1 review' : reviewCount + ' reviews';
+    element.innerHTML = '<span class="stars" aria-hidden="true">' + '⭐'.repeat(filledStars) + '</span><b>' + display + '</b> (' + label + ')';
+    element.setAttribute('aria-label', 'Rated ' + display + ' out of 5 from ' + label);
+    element.hidden = false;
+  }
+  ratingTargets.forEach(elements => elements.forEach(hideRating));
+  window.CardCastleProductRatings = {
+    apply(reviewList){
+      const totals = new Map();
+      (Array.isArray(reviewList) ? reviewList : []).forEach(review => {
+        if(!review) return;
+        // productSource is the sheet's own product cell: when the reviews module set it
+        // (even to an empty string) trust it, so a review with no product is counted
+        // against no product at all rather than against the display fallback.
+        const raw = Object.prototype.hasOwnProperty.call(review, 'productSource')
+          ? review.productSource
+          : (review.product || review.Product || review.deck);
+        const key = ratingKey(raw);
+        if(!key || !ratingTargets.has(key)) return;
+        const score = Number(String(review.rating == null ? '' : review.rating).trim());
+        if(!isFinite(score) || score < 1 || score > 5) return;
+        const entry = totals.get(key) || {sum:0, count:0};
+        entry.sum += score;
+        entry.count += 1;
+        totals.set(key, entry);
+      });
+      ratingTargets.forEach((elements, key) => {
+        const entry = totals.get(key);
+        elements.forEach(element => {
+          if(entry && entry.count) showRating(element, entry.sum / entry.count, entry.count);
+          else hideRating(element);
+        });
+      });
+    }
+  };
   function addItem(name){const existing = cart.find(item => item.name === name);if(existing) existing.quantity++;else cart.push({name,price:prices[name] || 149,quantity:1});render();openCart();checkoutForm.classList.add('open');checkoutForm.scrollIntoView({behavior:'smooth',block:'nearest'});}
   const bundleChoices = Object.keys(prices).filter(name => name !== 'The Royal Full Bundle');
   const bundleBackdrop = document.createElement('div');
@@ -2830,6 +2887,9 @@
         comment:String(comment == null ? '' : comment),
         rating:ratingValue,
         product:String(misalignedColumns ? (review.deck || review.productName || 'Customer Review') : product || "Let's Dig Deeper"),
+        /* product as the sheet actually has it, with no display fallback applied — the
+           per-product rating averages must not inherit a guessed deck name. */
+        productSource:String((misalignedColumns ? (review.deck || review.productName || '') : (product || '')) || '').trim(),
         photo:parsedPhotos,
         status:String(rawStatus).trim().toLowerCase()
       });
@@ -3409,6 +3469,8 @@
 
   function render(){
     const source = reviews.filter(r => String(r.status || r.Status || '').trim().toLowerCase() === 'approved');
+    /* keep the per-product ratings on the game cards in sync with the real reviews */
+    if(window.CardCastleProductRatings) window.CardCastleProductRatings.apply(source);
     const visible = source.slice().reverse();
     const cards = visible.map(cardMarkup).join('');
     carousel.innerHTML = visible.length
