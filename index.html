@@ -8,13 +8,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="CardCastle Store — Premium Social Card Games">
 <meta property="og:description" content="Discover premium conversation decks for couples, friends, parties, and meaningful nights in Morocco.">
-<meta property="og:image" content="https://cardcastle.store/images/love-memories.jpg">
+<meta property="og:image" content="https://cardcastle.store/images/royal-full-bundle.png">
 <meta property="og:url" content="https://cardcastle.store/">
 <meta property="og:site_name" content="CardCastle Store">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CardCastle Store — Premium Social Card Games">
 <meta name="twitter:description" content="Premium conversation card games delivered across Morocco.">
-<meta name="twitter:image" content="https://cardcastle.store/images/love-memories.jpg">
+<meta name="twitter:image" content="https://cardcastle.store/images/royal-full-bundle.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=Allura&family=Cairo:wght@500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -327,6 +327,12 @@
     font:600 clamp(13px,1.15vw,15px)/1.45 'Manrope',sans-serif;
     letter-spacing:.01em;
   }
+  /* display:inline-flex above would beat the UA [hidden] rule, so restate it */
+  .hero-social-proof[hidden]{display:none;}
+  .hero-social-rating{white-space:nowrap;}
+  /* The separator leads the claim rather than trailing the rating, so that when the
+     pill wraps on a narrow screen it reads as a bullet instead of a dangling pipe. */
+  .hero-social-proof > bdi::before{content:"· ";color:rgba(255,227,154,.65);}
   .trust-row{
     display:flex;
     justify-content:flex-start;
@@ -1536,11 +1542,13 @@
           </a>
           <a class="btn btn-ghost" href="#games">Explore the Decks</a>
         </div>
-        <p class="hero-social-proof" aria-label="Customer rating 4.9 out of 5">⭐️⭐️⭐️⭐️⭐️ 4.9/5 | <bdi dir="ltr">+150 families &amp; friend groups in Morocco</bdi></p>
+        <!-- The rating half is filled in from the real approved reviews; the pill stays
+             hidden until they arrive, and stays hidden if there are none. -->
+        <p class="hero-social-proof" id="hero-social-proof" hidden><span class="hero-social-rating" id="hero-social-rating"></span><bdi dir="ltr">150+ families &amp; friend groups in Morocco</bdi></p>
         <div class="trust-row">
           <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6 9 17l-5-5"/></svg><span>Original, sealed decks</span></div>
           <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Fast 24-48h Delivery</span></div>
-          <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9Z"/></svg><span>Loved by 100+ cozy game nights</span></div>
+          <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9Z"/></svg><span>Loved for cozy game nights</span></div>
         </div>
       </div>
 
@@ -1605,8 +1613,8 @@
 
         <div class="game-card" data-category="romance">
           <div class="card-inner">
-            <div class="card-image-wrapper" data-images="[&quot;images/daba%20daba.png&quot;,&quot;images/love-memories-4.avif&quot;,&quot;images/love-memories-5.avif&quot;,&quot;images/love-memories-8.avif&quot;]">
-              <img src="images/daba%20daba.png" alt="Love Memories conversation cards" class="card-img" loading="lazy" decoding="async">
+            <div class="card-image-wrapper" data-images="[&quot;images/love-memories-hero.png&quot;,&quot;images/love-memories-4.avif&quot;,&quot;images/love-memories-5.avif&quot;,&quot;images/love-memories-8.avif&quot;]">
+              <img src="images/love-memories-hero.png" alt="Love Memories gold and brown box of 50 intimacy prompt cards, lit by candlelight" class="card-img" loading="lazy" decoding="async">
             </div>
             <div class="card-content">
               <h3 class="card-title">Love Memories</h3>
@@ -1741,7 +1749,7 @@
         <div class="game-card" data-category="romance">
           <div class="card-inner">
             <div class="card-image-wrapper" data-images="[&quot;images/5298417f-fc1e-4af1-b5bb-521563347dec.avif&quot;,&quot;images/8526b666-8d2f-4c85-beef-47768f42766e.avif&quot;,&quot;images/a0d61c1f-0e98-4e9f-b30a-89be597c1483.avif&quot;,&quot;images/7446180b-da90-4637-bb7f-031b9cfb8b98.avif&quot;,&quot;images/803191aa-9ec7-485d-b043-26916cfb30fb.avif&quot;,&quot;images/a115e71b-bec5-4110-8774-14482a1e6503.avif&quot;,&quot;images/30cc773f-36e1-4756-8169-196a0b0171e2.avif&quot;,&quot;images/97552b4e-cd42-4d78-8b2a-807da50c1e27.avif&quot;]">
-              <img src="images/5298417f-fc1e-4af1-b5bb-521563347dec.avif" alt="Soulmate Question Deck - photos coming soon" class="card-img" loading="lazy" decoding="async">
+              <img src="images/5298417f-fc1e-4af1-b5bb-521563347dec.avif" alt="Soulmate Question Deck box with colourful brush strokes, 50 intimacy prompts for couples" class="card-img" loading="lazy" decoding="async">
             </div>
             <div class="card-content">
               <h3 class="card-title">Soulmate Question Deck</h3>
@@ -1768,7 +1776,7 @@
         <div class="game-card" data-category="romance">
           <div class="card-inner">
             <div class="card-image-wrapper" data-images="[&quot;images/cba6efa667322a1aaef438b557a3af32.avif&quot;,&quot;images/01ad37c4-bd10-11ef-a4e8-0a580a660e6a.avif&quot;,&quot;images/44ecb5e9-6f50-43cb-9442-b6ea0e6000d1.avif&quot;,&quot;images/6e507fc2-354a-4d1c-a589-a7644d51eb5c.avif&quot;,&quot;images/3ef6b9bc-1614-47f8-9d70-dc9b66643e42.avif&quot;,&quot;images/30fb90dc-c703-4feb-913b-775d0e16b88d.avif&quot;,&quot;images/4e2fa49f-0e91-4b06-8aba-9c43e6f05d45.avif&quot;,&quot;images/38a7ae5c-cadc-43f7-b811-62035d5500f0.avif&quot;]">
-              <img src="images/cba6efa667322a1aaef438b557a3af32.avif" alt="Date Night Code" class="card-img" loading="lazy" decoding="async">
+              <img src="images/cba6efa667322a1aaef438b557a3af32.avif" alt="Date Night Code box of 50 date-night prompt cards standing on a wooden table" class="card-img" loading="lazy" decoding="async">
             </div>
             <div class="card-content">
               <h3 class="card-title">Date Night Code</h3>
@@ -1821,8 +1829,8 @@
 
         <div class="game-card" data-category="parties">
           <div class="card-inner">
-            <div class="card-image-wrapper" data-images="[&quot;images/thing%20fast%201.avif&quot;,&quot;images/thing%20fast.avif&quot;,&quot;images/thing%20fast3.avif&quot;,&quot;images/thing%20fast4.avif&quot;,&quot;images/thing%20fast5.avif&quot;,&quot;images/thing%20fast6.avif&quot;,&quot;images/9219a289-7ef0-40c6-a12a-23b62e17d017.avif&quot;,&quot;images/594b1a3e-6da5-4601-8c2f-0490f3db4ab6.avif&quot;,&quot;images/d7035dcb-9587-4d89-8c10-f93300653898.avif&quot;]">
-              <img src="images/thing%20fast%201.avif" alt="Think Fast! party card game - photos coming soon" class="card-img" loading="lazy" decoding="async">
+            <div class="card-image-wrapper" data-images="[&quot;images/think-fast-01.avif&quot;,&quot;images/think-fast-02.avif&quot;,&quot;images/think-fast-03.avif&quot;,&quot;images/think-fast-04.avif&quot;,&quot;images/think-fast-05.avif&quot;,&quot;images/think-fast-06.avif&quot;,&quot;images/9219a289-7ef0-40c6-a12a-23b62e17d017.avif&quot;,&quot;images/594b1a3e-6da5-4601-8c2f-0490f3db4ab6.avif&quot;,&quot;images/d7035dcb-9587-4d89-8c10-f93300653898.avif&quot;]">
+              <img src="images/think-fast-01.avif" alt="Think Fast! party card game box by Kindred Spirit, a set of 89 quick-answer cards" class="card-img" loading="lazy" decoding="async">
             </div>
             <div class="card-content">
               <h3 class="card-title">Think Fast!</h3>
@@ -1902,8 +1910,8 @@
 
         <div class="game-card featured" data-category="bundle">
           <div class="card-inner">
-            <div class="card-image-wrapper" data-images="[&quot;images/ChatGPT%20Image%2025%20sept.%202026,%2021_43_59.png&quot;]">
-              <img src="images/ChatGPT%20Image%2025%20sept.%202026,%2021_43_59.png" alt="The Royal Full Bundle pack" class="card-img" loading="lazy" decoding="async">
+            <div class="card-image-wrapper" data-images="[&quot;images/royal-full-bundle.png&quot;]">
+              <img src="images/royal-full-bundle.png" alt="The Royal Full Bundle: Friends, Mindfulness, Couples and Deep Chats decks, 50 cards each" class="card-img" loading="lazy" decoding="async">
             </div>
             <div class="card-content">
               <h3 class="card-title">The Royal Full Bundle</h3>
@@ -2440,21 +2448,50 @@
     element.hidden = false;
   }
   ratingTargets.forEach(elements => elements.forEach(hideRating));
+
+  /* The hero pill runs off the same data: site-wide average + total across every
+     approved review, including reviews that name no product. With no approved
+     review at all the pill is hidden outright, same rule as the cards. */
+  const heroProof = document.getElementById('hero-social-proof');
+  const heroProofRating = document.getElementById('hero-social-rating');
+  const heroProofClaim = heroProof ? (heroProof.querySelector('bdi') || {}).textContent || '' : '';
+  function hideHeroProof(){
+    if(heroProofRating) heroProofRating.textContent = '';
+    if(!heroProof) return;
+    heroProof.hidden = true;
+    heroProof.removeAttribute('aria-label');
+  }
+  function showHeroProof(average, reviewCount){
+    if(!heroProof || !heroProofRating) return;
+    const display = (Math.round(average * 10) / 10).toFixed(1);
+    const filledStars = Math.min(5, Math.max(1, Math.round(average)));
+    const label = reviewCount === 1 ? '1 review' : reviewCount + ' reviews';
+    heroProofRating.textContent = '⭐'.repeat(filledStars) + ' ' + display + '/5 (' + label + ')';
+    heroProof.setAttribute('aria-label', 'Rated ' + display + ' out of 5 from ' + label + '. ' + heroProofClaim);
+    heroProof.hidden = false;
+  }
+  hideHeroProof();
+
   window.CardCastleProductRatings = {
     apply(reviewList){
       const totals = new Map();
+      let siteSum = 0;
+      let siteCount = 0;
       (Array.isArray(reviewList) ? reviewList : []).forEach(review => {
         if(!review) return;
-        // productSource is the sheet's own product cell: when the reviews module set it
-        // (even to an empty string) trust it, so a review with no product is counted
-        // against no product at all rather than against the display fallback.
-        const raw = Object.prototype.hasOwnProperty.call(review, 'productSource')
-          ? review.productSource
-          : (review.product || review.Product || review.deck);
-        const key = ratingKey(raw);
-        if(!key || !ratingTargets.has(key)) return;
         const score = Number(String(review.rating == null ? '' : review.rating).trim());
         if(!isFinite(score) || score < 1 || score > 5) return;
+        // Every valid approved score counts site-wide, product named or not.
+        siteSum += score;
+        siteCount += 1;
+        // The reviews module sets `product` to the sheet's own cell with no fallback, so
+        // when the property is present trust it even if empty: a review with no product
+        // is counted against no product at all.
+        const raw = Object.prototype.hasOwnProperty.call(review, 'product')
+          ? review.product
+          : (review.Product || review.deck);
+        const key = ratingKey(raw);
+        if(!key || !ratingTargets.has(key)) return;
         const entry = totals.get(key) || {sum:0, count:0};
         entry.sum += score;
         entry.count += 1;
@@ -2467,6 +2504,8 @@
           else hideRating(element);
         });
       });
+      if(siteCount) showHeroProof(siteSum / siteCount, siteCount);
+      else hideHeroProof();
     }
   };
   function addItem(name){const existing = cart.find(item => item.name === name);if(existing) existing.quantity++;else cart.push({name,price:prices[name] || 149,quantity:1});render();openCart();checkoutForm.classList.add('open');checkoutForm.scrollIntoView({behavior:'smooth',block:'nearest'});}
@@ -2799,7 +2838,6 @@
   let rating = 0;
   let toastTimer = null;
   let interactionApiReady = false;
-  let interactionApiWarningShown = false;
   let interactionRefreshRunning = false;
   let activeCommentReviewId = '';
   let commentsReturnFocus = null;
@@ -2886,10 +2924,9 @@
         city:review.city || review.City || review.location || review.Location || '',
         comment:String(comment == null ? '' : comment),
         rating:ratingValue,
-        product:String(misalignedColumns ? (review.deck || review.productName || 'Customer Review') : product || "Let's Dig Deeper"),
-        /* product as the sheet actually has it, with no display fallback applied — the
-           per-product rating averages must not inherit a guessed deck name. */
-        productSource:String((misalignedColumns ? (review.deck || review.productName || '') : (product || '')) || '').trim(),
+        /* No fallback deck name. A review whose sheet row has no product is both shown
+           and counted with no product at all, never attributed to a guessed deck. */
+        product:String((misalignedColumns ? (review.deck || review.productName || '') : (product || '')) || '').trim(),
         photo:parsedPhotos,
         status:String(rawStatus).trim().toLowerCase()
       });
@@ -2908,21 +2945,19 @@
         reviews = normalizeReviewResponse(data).filter(item => item.status === 'approved');
         render();
       } catch(error){
-        console.error(error);
-        if(emptyState){
-          emptyState.textContent = 'Could not read the reviews right now. Please refresh and try again.';
-          emptyState.hidden = false;
-        }
-        if(note) note.textContent = 'صيغة بيانات المراجعات غير مدعومة. راجع نشر Apps Script.';
+        failQuietly(error);
       }
-    }, error => {
-      console.error(error);
-      if(emptyState){
-        emptyState.textContent = 'Could not load reviews. Check your connection and refresh the page.';
-        emptyState.hidden = false;
-      }
-      if(note) note.textContent = 'تعذر تحميل التقييمات حالياً.';
-    });
+    }, failQuietly);
+  }
+
+  /* A customer who just opened the store must never be greeted by a backend error.
+     Nobody asked for anything here, so a failed load is logged for us and the section
+     simply settles into its ordinary empty state: no toast, no error copy, and the
+     review form's note is left clean for the real submit flow to use. */
+  function failQuietly(error){
+    console.error('CardCastle: could not load customer reviews.', error);
+    reviews = [];
+    render();
   }
 
   function toast(message){
@@ -2938,7 +2973,8 @@
     carousel.querySelectorAll('[data-review-action]').forEach(button => {
       const requiresApi = button.getAttribute('data-review-action') !== 'share';
       button.disabled = requiresApi && !enabled;
-      if(requiresApi && !enabled) button.title = 'حدّث نشر Google Apps Script باش تفعل التفاعلات.';
+      // customer-facing wording: never surface the deployment problem behind it
+      if(requiresApi && !enabled) button.title = 'Reactions are temporarily unavailable.';
       else button.removeAttribute('title');
     });
     if(commentsSubmit) commentsSubmit.disabled = !enabled;
@@ -2956,15 +2992,13 @@
         refreshAllInteractions();
         return;
       }
+      /* Likes/comments being unavailable is our problem, not the customer's: the
+         buttons just stay disabled, with no toast on a page they only landed on. */
       setInteractionButtonsEnabled(false);
-      if(!interactionApiWarningShown){
-        toast('التفاعلات مازال ما تفعلوش: خاص تحديث ونشر code.gs فـ Google Apps Script.');
-        interactionApiWarningShown = true;
-      }
+      console.warn('CardCastle: review interactions API is not deployed or out of date.');
     }, error => {
       setInteractionButtonsEnabled(false);
-      console.error(error);
-      toast('تعذر الاتصال بخدمة تفاعلات المراجعات.');
+      console.error('CardCastle: could not reach the review interactions service.', error);
     });
   }
 
@@ -3021,8 +3055,9 @@
     const city = cleanReviewField(review.city || review.City || review.location || review.Location || '');
     const comment = cleanReviewComment(review.comment || review.Comment || '');
     const ratingValue = review.rating || review.Rating || 0;
-    const deckName = review.product || review.deck || review.Product || "Let's Dig Deeper";
-    const categoryName = review.category || review.Category || productCategories[deckName] || deckName;
+    const deckName = cleanReviewField(review.product || review.deck || review.Product || '');
+    /* May be empty: a review with no product gets no product label rather than a guess. */
+    const categoryName = cleanReviewField(review.category || review.Category || productCategories[deckName] || deckName);
     let rawPhotos = review.photos || review.photo || review.photoUrls || review.photoURLs || review['Photo URLs'] || review['Photo URLs/Base64'] || review.customerMedia || review['Customer Media'] || [];
     let photos = Array.isArray(rawPhotos) ? rawPhotos.filter(value => typeof value === 'string') : [];
     if(!photos.length && typeof rawPhotos === 'string' && rawPhotos.trim()){
@@ -3053,7 +3088,7 @@
     return '<article class="review-card" data-review-id="' + esc(review.id) + '" data-rating="' + esc(ratingValue) + '">'
       + '<div class="review-card-inner">'
       +   '<div class="review-card-face review-card-front">'
-      +     '<div class="review-card-top"><span class="review-card-category" dir="auto">' + esc(categoryName) + '</span></div>'
+      +     '<div class="review-card-top">' + (categoryName ? '<span class="review-card-category" dir="auto">' + esc(categoryName) + '</span>' : '') + '</div>'
       +     '<div class="review-card-bottom">'
       +       '<button class="review-card-avatar' + (hasPhoto ? ' has-photo' : ' initial-avatar') + '" type="button" data-review-flip="photo" aria-label="' + esc(hasPhoto ? 'View buyer photo from ' + name : 'No buyer photo available') + '"' + (hasPhoto ? '' : ' disabled') + '>' + buyerPhoto + '</button>'
       +       '<div class="review-customer">'
@@ -3867,14 +3902,14 @@
   <script>
     (function(){
       var productImages = {
-        'Love Memories': ['images/daba%20daba.png','images/love-memories-4.avif','images/love-memories-5.avif','images/love-memories-8.avif'],
+        'Love Memories': ['images/love-memories-hero.png','images/love-memories-4.avif','images/love-memories-5.avif','images/love-memories-8.avif'],
         'Love Whispers': ['images/love-whispers.avif','images/love-whispers-2.avif','images/love-whispers-3.avif','images/love-whispers-4.avif','images/love-whispers-5.avif','images/love-whispers-6.avif','images/love-whispers-7.avif'],
         '88 Great Conversation Starters': ['images/88-conversation-starters.avif','images/88-conversation-starters-2.avif','images/88-conversation-starters-5.avif','images/88-conversation-starters-6.avif','images/88-conversation-starters-7.avif','images/88-conversation-starters-8.avif','images/88-conversation-starters-9.avif'],
         'Couple Connection Cards': ['images/couple-connection-cards.avif','images/couple-connection-cards-2.avif','images/couple-connection-cards-3.avif','images/couple-connection-cards-4.avif','images/couple-connection-cards-5.avif','images/couple-connection-cards-6.avif','images/couple-connection-cards-7.avif'],
         'Couples Chat': ['images/70e2989d02f87d98a1afd97e91d1f2ab.avif','images/fdc0022f-f08a-4904-a9d4-219d94f2f337.avif','images/5818bc1d-7655-4840-998d-067ccdf78376.avif','images/ccd728cd-2612-4088-a4e5-9554171f4969.avif','images/ddc06f3b-7187-4074-bee6-6f70e18df6e3.avif','images/694a7935-b06d-487e-b6c4-52812cd577c3.avif','images/d147bd97-56f6-4180-9f3b-4f41f77d5912.avif','images/c6879c20-3d0d-4a07-975c-b33933137cc9.avif','images/dffe2835-e977-4797-b595-60a9f75c8cd6.avif','images/4639719e-e7cf-4bc6-8009-8c08c726483a.avif'],
         'Date Night Code': ['images/cba6efa667322a1aaef438b557a3af32.avif','images/01ad37c4-bd10-11ef-a4e8-0a580a660e6a.avif','images/44ecb5e9-6f50-43cb-9442-b6ea0e6000d1.avif','images/6e507fc2-354a-4d1c-a589-a7644d51eb5c.avif','images/3ef6b9bc-1614-47f8-9d70-dc9b66643e42.avif','images/30fb90dc-c703-4feb-913b-775d0e16b88d.avif','images/4e2fa49f-0e91-4b06-8aba-9c43e6f05d45.avif','images/38a7ae5c-cadc-43f7-b811-62035d5500f0.avif'],
         'Soulmate Question Deck': ['images/5298417f-fc1e-4af1-b5bb-521563347dec.avif','images/8526b666-8d2f-4c85-beef-47768f42766e.avif','images/a0d61c1f-0e98-4e9f-b30a-89be597c1483.avif','images/7446180b-da90-4637-bb7f-031b9cfb8b98.avif','images/803191aa-9ec7-485d-b043-26916cfb30fb.avif','images/a115e71b-bec5-4110-8774-14482a1e6503.avif','images/30cc773f-36e1-4756-8169-196a0b0171e2.avif','images/97552b4e-cd42-4d78-8b2a-807da50c1e27.avif'],
-        'Think Fast!': ['images/thing%20fast%201.avif','images/thing%20fast.avif','images/thing%20fast3.avif','images/thing%20fast4.avif','images/thing%20fast5.avif','images/thing%20fast6.avif','images/9219a289-7ef0-40c6-a12a-23b62e17d017.avif','images/594b1a3e-6da5-4601-8c2f-0490f3db4ab6.avif','images/d7035dcb-9587-4d89-8c10-f93300653898.avif'],
+        'Think Fast!': ['images/think-fast-01.avif','images/think-fast-02.avif','images/think-fast-03.avif','images/think-fast-04.avif','images/think-fast-05.avif','images/think-fast-06.avif','images/9219a289-7ef0-40c6-a12a-23b62e17d017.avif','images/594b1a3e-6da5-4601-8c2f-0490f3db4ab6.avif','images/d7035dcb-9587-4d89-8c10-f93300653898.avif'],
         'She Is': ['images/35a6d9e0-b6bd-42b2-8c05-6759f3d40489.avif','images/87f40fcc-7eda-4beb-b323-1f856e5900f3.avif','images/0e5b7110-32d9-4b01-82bf-b1c8f11beea2.avif','images/f67b2026-c82a-4f7d-80bb-d7b6432e4c1a.avif','images/a43189ce-78b9-4b07-a4f6-00eae1961bb9.avif','images/c396ec01-cfbd-4650-ac87-35b3973e3e96.avif','images/29635e6e-d418-4851-97a9-ab68596eee1f.avif'],
         "Let's Dig Deeper": ['images/d936127524df247c581052b6e65df571.avif','images/4bf42132-1781-4b7d-ad42-06191ea19a8a.avif','images/f26b92f0-5e43-4cf5-a6f5-2d90c96e8a33.avif','images/1c8c4e7d-deb2-4354-b0dd-84326b8794dc.avif','images/45c44f5e-170b-46df-8c46-0064285e7fd8.avif','images/fcd77fff-ed64-4b92-9694-219a6d638232.avif','images/6fa2ea19-b0d6-461c-8952-b4da8a744e14.avif','images/78e751a0-306d-40e0-b528-1b34ad7ee310.avif'],
         'How Well Do You Know Me?': ['images/7ed46f6f0197527e3167d2e1fe4d7c2b.jpg','images/9b6ae98a-071f-431b-b2c4-74587c42d7f1.avif','images/aad52cf9-beb2-4d3f-9e1a-653390d989ab.avif','images/70fdf363-c2a8-4747-a509-c78e1c157d90.avif','images/80795e69-2614-4a74-a2c8-aa405498c92d.avif','images/b659bced-4e9d-4de3-856a-73c1001a6f03.avif','images/90b79796-3e9c-4daf-ba89-126b31ee2cef.avif']
