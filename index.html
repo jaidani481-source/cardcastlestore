@@ -327,12 +327,12 @@
     font:600 clamp(13px,1.15vw,15px)/1.45 'Manrope',sans-serif;
     letter-spacing:.01em;
   }
-  /* display:inline-flex above would beat the UA [hidden] rule, so restate it */
-  .hero-social-proof[hidden]{display:none;}
   .hero-social-rating{white-space:nowrap;}
+  .hero-social-rating[hidden]{display:none;}
   /* The separator leads the claim rather than trailing the rating, so that when the
-     pill wraps on a narrow screen it reads as a bullet instead of a dangling pipe. */
-  .hero-social-proof > bdi::before{content:"· ";color:rgba(255,227,154,.65);}
+     pill wraps on a narrow screen it reads as a bullet instead of a dangling pipe.
+     It only exists while there is a real rating in front of it. */
+  .hero-social-proof.has-rating > bdi::before{content:"· ";color:rgba(255,227,154,.65);}
   .trust-row{
     display:flex;
     justify-content:flex-start;
@@ -1542,9 +1542,10 @@
           </a>
           <a class="btn btn-ghost" href="#games">Explore the Decks</a>
         </div>
-        <!-- The rating half is filled in from the real approved reviews; the pill stays
-             hidden until they arrive, and stays hidden if there are none. -->
-        <p class="hero-social-proof" id="hero-social-proof" hidden><span class="hero-social-rating" id="hero-social-rating"></span><bdi dir="ltr">150+ families &amp; friend groups in Morocco</bdi></p>
+        <!-- The rating half is filled in from the real approved reviews and stays hidden
+             until they arrive; the customer claim beside it is the owner's own and does
+             not depend on reviews, so it is always shown. -->
+        <p class="hero-social-proof" id="hero-social-proof"><span class="hero-social-rating" id="hero-social-rating" hidden></span><bdi dir="ltr">150+ families &amp; friend groups in Morocco</bdi></p>
         <div class="trust-row">
           <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6 9 17l-5-5"/></svg><span>Original, sealed decks</span></div>
           <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Fast 24-48h Delivery</span></div>
@@ -2450,15 +2451,18 @@
   ratingTargets.forEach(elements => elements.forEach(hideRating));
 
   /* The hero pill runs off the same data: site-wide average + total across every
-     approved review, including reviews that name no product. With no approved
-     review at all the pill is hidden outright, same rule as the cards. */
+     approved review, including reviews that name no product. With no approved review
+     the rating half disappears and the pill keeps only the owner's own customer
+     claim, which has nothing to do with reviews — a backend outage must not quietly
+     strip the hero of its social proof. The `has-rating` class carries the separator,
+     so removing the rating never leaves an orphan bullet behind. */
   const heroProof = document.getElementById('hero-social-proof');
   const heroProofRating = document.getElementById('hero-social-rating');
   const heroProofClaim = heroProof ? (heroProof.querySelector('bdi') || {}).textContent || '' : '';
   function hideHeroProof(){
-    if(heroProofRating) heroProofRating.textContent = '';
+    if(heroProofRating){ heroProofRating.textContent = ''; heroProofRating.hidden = true; }
     if(!heroProof) return;
-    heroProof.hidden = true;
+    heroProof.classList.remove('has-rating');
     heroProof.removeAttribute('aria-label');
   }
   function showHeroProof(average, reviewCount){
@@ -2467,12 +2471,16 @@
     const filledStars = Math.min(5, Math.max(1, Math.round(average)));
     const label = reviewCount === 1 ? '1 review' : reviewCount + ' reviews';
     heroProofRating.textContent = '⭐'.repeat(filledStars) + ' ' + display + '/5 (' + label + ')';
+    heroProofRating.hidden = false;
+    heroProof.classList.add('has-rating');
     heroProof.setAttribute('aria-label', 'Rated ' + display + ' out of 5 from ' + label + '. ' + heroProofClaim);
-    heroProof.hidden = false;
   }
   hideHeroProof();
 
   window.CardCastleProductRatings = {
+    /* Shared so the reviews module matches deck names the same way this does,
+       rather than keeping a second, slightly different copy of the rules. */
+    normaliseName: ratingKey,
     apply(reviewList){
       const totals = new Map();
       let siteSum = 0;
@@ -2839,6 +2847,7 @@
   let toastTimer = null;
   let interactionApiReady = false;
   let interactionRefreshRunning = false;
+  let reviewsLoadFailed = false;
   let activeCommentReviewId = '';
   let commentsReturnFocus = null;
   let apiCallbackSequence = 0;
@@ -2943,6 +2952,7 @@
     requestApi({}, data => {
       try{
         reviews = normalizeReviewResponse(data).filter(item => item.status === 'approved');
+        reviewsLoadFailed = false;
         render();
       } catch(error){
         failQuietly(error);
@@ -2957,6 +2967,7 @@
   function failQuietly(error){
     console.error('CardCastle: could not load customer reviews.', error);
     reviews = [];
+    reviewsLoadFailed = true;
     render();
   }
 
@@ -3033,6 +3044,23 @@
     'The Royal Full Bundle':'Choose 4 cards'
   };
 
+  /* Deck names reach us as the customer's sheet row spelled them, so "Let’s Dig Deeper"
+     with a curly apostrophe must still find the "Let's Dig Deeper" category. Reuse the
+     exact normalisation the per-product rating match uses, so neither path drifts. */
+  const normaliseProductName = window.CardCastleProductRatings && window.CardCastleProductRatings.normaliseName;
+  const normalisedProductCategories = {};
+  if(normaliseProductName){
+    Object.keys(productCategories).forEach(name => {
+      normalisedProductCategories[normaliseProductName(name)] = productCategories[name];
+    });
+  }
+  function categoryForDeck(deckName){
+    if(!deckName) return '';
+    return productCategories[deckName]
+      || (normaliseProductName ? normalisedProductCategories[normaliseProductName(deckName)] : '')
+      || deckName;
+  }
+
   function cleanReviewField(value){
     const cleaned = String(value == null ? '' : value)
       .replace(/\b(?:n\/a|not available|undefined|null)\b/gi, '')
@@ -3057,7 +3085,7 @@
     const ratingValue = review.rating || review.Rating || 0;
     const deckName = cleanReviewField(review.product || review.deck || review.Product || '');
     /* May be empty: a review with no product gets no product label rather than a guess. */
-    const categoryName = cleanReviewField(review.category || review.Category || productCategories[deckName] || deckName);
+    const categoryName = cleanReviewField(review.category || review.Category || categoryForDeck(deckName));
     let rawPhotos = review.photos || review.photo || review.photoUrls || review.photoURLs || review['Photo URLs'] || review['Photo URLs/Base64'] || review.customerMedia || review['Customer Media'] || [];
     let photos = Array.isArray(rawPhotos) ? rawPhotos.filter(value => typeof value === 'string') : [];
     if(!photos.length && typeof rawPhotos === 'string' && rawPhotos.trim()){
@@ -3518,8 +3546,11 @@
     carouselViewport.hidden = visible.length === 0;
     if(carouselToggle) carouselToggle.hidden = visible.length === 0;
     if(emptyState){
-      emptyState.hidden = visible.length > 0;
-      if(!visible.length) emptyState.textContent = 'No reviews yet. Be the first to share your experience.';
+      /* "No reviews yet" is only true when the backend actually said so. If the request
+         failed we have no idea how many reviews there are, so the section says nothing
+         rather than telling a customer something false. */
+      emptyState.hidden = visible.length > 0 || reviewsLoadFailed;
+      if(!visible.length && !reviewsLoadFailed) emptyState.textContent = 'No reviews yet. Be the first to share your experience.';
     }
     setInteractionButtonsEnabled(interactionApiReady);
     if(interactionApiReady) refreshAllInteractions();
