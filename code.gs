@@ -120,7 +120,6 @@ function getApprovedReviews_() {
         id: String(id).trim(),
         name: String(row[col.Name != null ? col.Name : 1] || ''),
         city: String(col.City != null ? row[col.City] || '' : ''),
-        phone: String(col.Phone != null ? row[col.Phone] || '' : ''),
         rating: Number(row[col.Rating != null ? col.Rating : 3]) || 0,
         comment: String(row[col.Comment != null ? col.Comment : 4] || ''),
         product: String(row[col.Product != null ? col.Product : 7] || ''),
@@ -504,51 +503,33 @@ function repairThinkFastDraftRows() {
   return { ok: true, repaired: repaired };
 }
 
-/** Makes Drive media publicly viewable only for rows the owner approved. */
+/**
+ * Makes Drive media publicly viewable only for rows the owner approved.
+ * It walks the very list the website receives, so a photo the site tries to show
+ * cannot be missed. One bad file no longer stops the rest, and the execution log
+ * says what happened to each one.
+ */
 function publishApprovedReviewMedia() {
-  const sheet = getSheet_();
-  const values = sheet.getDataRange().getValues();
-  if (values.length < 2) return { approvedRows: 0, filesShared: 0 };
-
-  const headers = values[0].map(value => String(value).trim());
-  const col = {};
-  headers.forEach((header, index) => { col[header] = index; });
-
-  let approvedRows = 0;
-  let filesShared = 0;
-  const sharedIds = {};
-
-  values.slice(1).forEach((row, index) => {
-    if (String(row[col.Status] || '').trim().toLowerCase() !== 'approved') return;
-    approvedRows++;
-
-    const approvedMediaUrls = getReviewPhotoUrls_(sheet, row, index + 2, headers, col);
-    ['Photo URLs', 'Video URLs'].forEach(header => {
-      parseJsonArray_(row[col[header]]).forEach(url => {
-        const fileId = driveFileId_(url);
-        if (!fileId || sharedIds[fileId]) return;
-
-        DriveApp.getFileById(fileId).setSharing(
-          DriveApp.Access.ANYONE_WITH_LINK,
-          DriveApp.Permission.VIEW
-        );
-        sharedIds[fileId] = true;
-        filesShared++;
-      });
-    });
-    approvedMediaUrls.forEach(url => {
+  const reviews = getApprovedReviews_();
+  const result = { approvedReviews: reviews.length, filesPublic: 0, filesFailed: 0 };
+  const seen = {};
+  reviews.forEach(review => {
+    asArray_(review.photo).concat(asArray_(review.video)).forEach(url => {
       const fileId = driveFileId_(url);
-      if (!fileId || sharedIds[fileId]) return;
-      DriveApp.getFileById(fileId).setSharing(
-        DriveApp.Access.ANYONE_WITH_LINK,
-        DriveApp.Permission.VIEW
-      );
-      sharedIds[fileId] = true;
-      filesShared++;
+      if (!fileId || seen[fileId]) return;
+      seen[fileId] = true;
+      try {
+        const file = DriveApp.getFileById(fileId);
+        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        result.filesPublic++;
+      } catch (error) {
+        result.filesFailed++;
+        console.error('Review ' + review.id + ', file ' + fileId + ': ' + error);
+      }
     });
   });
-
-  return { approvedRows: approvedRows, filesShared: filesShared };
+  console.log(JSON.stringify(result));
+  return result;
 }
 
 /**

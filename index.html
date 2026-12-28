@@ -1082,6 +1082,7 @@
      where the photo would be, those cards lead with the words: the quote already
      takes the free space, so it is simply given the size to carry the card. */
   .review-card.no-photo .review-quote{font-size:21px;line-height:1.8;}
+  .review-card.photo-failed:not(.is-flipped) .review-photo-inline,.review-card.photo-failed .review-card-front .review-photo-flip-btn{display:none;}
   .review-card.no-photo .review-quote.is-arabic{font-size:19px;}
   .review-photo-full{display:block;width:100%;height:100%;min-height:0;object-fit:contain;border-radius:10px;background:#090909;}
   .review-photo-missing{display:grid;flex:1;width:100%;place-items:center;color:rgba(244,232,207,.7);font:500 15px/1.5 'Manrope',sans-serif;text-align:center;}
@@ -3355,7 +3356,9 @@
      building the review cards and asking the backend for their likes and comments. */
   loadFromBackend();
   if(!('IntersectionObserver' in window) || /^#review-/.test(window.location.hash)){
-    openReviewCarousel();
+    /* A shared review link opens the carousel straight away, but only once this script
+       has finished: the photo watchers it needs are declared further down. */
+    setTimeout(openReviewCarousel, 0);
   } else {
     const reviewsObserver = new IntersectionObserver(entries => {
       if(!entries.some(entry => entry.isIntersecting)) return;
@@ -3542,11 +3545,15 @@
      The same discipline the product cards use, for the same reason: a decoded photo
      costs width x height x 4 bytes whatever its file size, and the review strip holds
      a dozen of them. A card's photo is fetched when the card comes near and dropped
-     once it is well past. The margins carry a horizontal part as well as a vertical
-     one, because on a phone this strip is swiped sideways and a card leaves the
-     screen left or right rather than up or down. */
-  let reviewPhotoRestoreObserver = null;
-  let reviewPhotoReleaseObserver = null;
+     once it is well past.
+     Two questions decide that, and one observer cannot answer both: a margin only
+     widens the observer's own root, so against the screen a card still hidden inside
+     the strip never counts as near, and its photo only started loading once the
+     customer was already looking at it. So the strip is watched against the screen,
+     and the cards are watched against the strip. */
+  let reviewStripObservers = [];
+  let reviewStripNear = false;
+  const reviewCardsNear = new Set();
   function releaseReviewPhoto(card){
     const image = card.querySelector('.review-photo-inline img');
     if(!image || !image.getAttribute('src')) return;
@@ -3564,21 +3571,59 @@
   }
   function watchReviewPhotos(){
     if(!('IntersectionObserver' in window)) return;
-    if(reviewPhotoRestoreObserver) reviewPhotoRestoreObserver.disconnect();
-    if(reviewPhotoReleaseObserver) reviewPhotoReleaseObserver.disconnect();
+    reviewStripObservers.forEach(observer => observer.disconnect());
+    reviewStripObservers = [];
+    reviewStripNear = false;
+    reviewCardsNear.clear();
     const cards = carousel.querySelectorAll('.review-card');
     if(!cards.length) return;
-    reviewPhotoRestoreObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => { if(entry.isIntersecting) restoreReviewPhoto(entry.target); });
-    }, {rootMargin:'600px 400px'});
-    reviewPhotoReleaseObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => { if(!entry.isIntersecting) releaseReviewPhoto(entry.target); });
-    }, {rootMargin:'1400px 900px'});
-    cards.forEach(card => {
-      reviewPhotoRestoreObserver.observe(card);
-      reviewPhotoReleaseObserver.observe(card);
+    const watch = (targets, options, onChange) => {
+      const observer = new IntersectionObserver(entries => entries.forEach(onChange), options);
+      targets.forEach(target => observer.observe(target));
+      reviewStripObservers.push(observer);
+    };
+    /* Restore at one card's distance, release at about two, so a card resting on the
+       edge does not drop and reload its photo on every small swipe. */
+    watch(cards, {root:carouselViewport, rootMargin:'0px 300px'}, entry => {
+      if(!entry.isIntersecting) return;
+      reviewCardsNear.add(entry.target);
+      if(reviewStripNear) restoreReviewPhoto(entry.target);
+    });
+    watch(cards, {root:carouselViewport, rootMargin:'0px 600px'}, entry => {
+      if(entry.isIntersecting) return;
+      reviewCardsNear.delete(entry.target);
+      releaseReviewPhoto(entry.target);
+    });
+    watch([carouselViewport], {rootMargin:'600px 0px'}, entry => {
+      if(!entry.isIntersecting) return;
+      reviewStripNear = true;
+      reviewCardsNear.forEach(restoreReviewPhoto);
+    });
+    watch([carouselViewport], {rootMargin:'1400px 0px'}, entry => {
+      if(entry.isIntersecting) return;
+      reviewStripNear = false;
+      cards.forEach(releaseReviewPhoto);
     });
   }
+
+  /* A photo that cannot be shown must not leave an empty black box behind. The card
+     falls back to its words, and tries again the next time it comes near. Image events
+     do not bubble, hence the capture. */
+  carousel.addEventListener('error', event => {
+    const image = event.target;
+    if(!image.matches) return;
+    if(image.matches('.review-photo-inline img')){
+      image.closest('.review-card').classList.add('photo-failed');
+      image.removeAttribute('src');
+    } else if(image.matches('.review-card-avatar img')){
+      const name = image.closest('.review-card').querySelector('.review-customer-name').textContent.trim();
+      image.parentElement.classList.add('initial-avatar');
+      image.replaceWith(Array.from(name)[0] || 'C');
+    }
+  }, true);
+  carousel.addEventListener('load', event => {
+    if(event.target.matches && event.target.matches('.review-photo-inline img')) event.target.closest('.review-card').classList.remove('photo-failed');
+  }, true);
 
   /* Likes and comments are requested one review at a time, and only for cards the
      visitor can see. Asking for all of them on load kept the page "loading". */
