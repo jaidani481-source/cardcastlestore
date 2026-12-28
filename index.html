@@ -1173,8 +1173,12 @@
   }
   .review-card.is-pending{border-color:rgba(229,184,66,.42);}
   .review-card.is-pending .review-photo img{opacity:.85;}
-  .review-lightbox{position:fixed;inset:0;z-index:99999 !important;display:flex;visibility:hidden;pointer-events:none;align-items:center;justify-content:center;overflow:auto;padding:clamp(14px,4vw,40px);background:rgba(5,5,5,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .22s ease,visibility .22s ease;}
-  .review-lightbox.open{visibility:visible;pointer-events:auto;opacity:1;}
+  /* The lightbox lives in the page from first paint and is only hidden, not removed.
+     Its backdrop-filter therefore belongs on .open and nowhere else: a full-viewport
+     fixed element that blurs what is behind it keeps a backing surface the whole
+     visit, even while invisible, which is pure cost on a phone. */
+  .review-lightbox{position:fixed;inset:0;z-index:99999 !important;display:flex;visibility:hidden;pointer-events:none;align-items:center;justify-content:center;overflow:auto;padding:clamp(14px,4vw,40px);background:rgba(5,5,5,.88);opacity:0;transition:opacity .22s ease,visibility .22s ease;}
+  .review-lightbox.open{visibility:visible;pointer-events:auto;opacity:1;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
   .review-lightbox img{display:block;max-width:min(1100px,94vw);max-height:86dvh;object-fit:contain;border:1px solid rgba(229,184,66,.42);border-radius:14px;background:#0d0d0d;box-shadow:0 28px 100px rgba(0,0,0,.75),0 0 38px rgba(229,184,66,.12);cursor:zoom-in;transition:transform .2s ease;}
   .review-lightbox img.zoomed{transform:scale(1.65);cursor:zoom-out;}
   .review-lightbox-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:48px;height:48px;display:grid;place-items:center;border:1px solid rgba(229,184,66,.55);border-radius:50%;background:rgba(15,15,15,.92);color:#ffe39a;font:400 32px/1 'Manrope',sans-serif;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.45);}
@@ -1518,7 +1522,34 @@
     .review-card-back{display:none;transform:none;}
     .review-card.is-flipped .review-card-back{display:flex;}
     .review-card.is-flipped .review-card-front{visibility:hidden;}
+
+    /* Modals and the photo lightbox. While one of these is open it covers the whole
+       screen, so its backdrop-filter has to blur everything behind it — the most
+       expensive single layer the page can ask for, and it is asked for at the exact
+       moment the customer is trying to write a review. The scrims are already nearly
+       opaque, so they are nudged the rest of the way instead of blurred. */
+    .review-modal-backdrop,.review-modal,.review-lightbox.open{backdrop-filter:none;-webkit-backdrop-filter:none;}
+    .review-modal-backdrop{background:rgba(5,4,3,.88);}
+    .review-modal{background:linear-gradient(160deg,#2a2218,#15120e);}
+    .review-lightbox{background:rgba(5,5,5,.96);}
+
+    /* will-change is a hint, not an instruction, and an element that carries it
+       permanently is promoted for the whole visit. The hero deck is on screen for a
+       few seconds; the hint buys nothing there and costs a layer each. The cards keep
+       their 3D transforms, so the fan still looks the way it does on a desktop. */
+    .deck-stage,#deck-stack,.deck-stack.orbit-carousel,.deck,.card{will-change:auto;}
+
+    /* Two floats on the same stack: the per-card one is the visible one, and the
+       whole-stage float rebuilds the 3D subtree every frame on top of it. */
+    .deck-stage{animation:none;}
   }
+
+  /* Offscreen animation pausing, on every screen size. A CSS animation keeps running
+     when it scrolls out of view; these loop forever, so on a long page they are
+     animating nothing a visitor can see for most of the visit. Paused, not removed:
+     each one resumes exactly where it was when its section comes back into view, so
+     nothing about the design changes. */
+  .cc-anim-paused,.cc-anim-paused *{animation-play-state:paused !important;}
 </style>
 <base target="_blank">
 </head>
@@ -2887,6 +2918,9 @@
   let interactionApiReady = false;
   let interactionRefreshRunning = false;
   let reviewsLoadFailed = false;
+  /* False until the visitor comes near the reviews section. The review data is
+     fetched before this, because the hero and product ratings depend on it. */
+  let carouselReady = false;
   let activeCommentReviewId = '';
   let commentsReturnFocus = null;
   let apiCallbackSequence = 0;
@@ -2989,11 +3023,15 @@
   }
 
   /* Apps Script ContentService lacks reliable CORS headers, so use its JSONP callback for reads. */
+  /* The shell reserves room for the carousel so the links below it do not jump once the
+     cards appear. The room is given back when the cards are actually built, which is
+     what render() does below — not when the data arrives, since the data now arrives
+     long before the visitor is anywhere near this section. */
   function releaseReviewSpace(){
     carouselViewport.parentElement.classList.remove('is-pending');
   }
   function loadFromBackend(){
-    if(!usingBackend){ releaseReviewSpace(); render(); return; }
+    if(!usingBackend){ render(); return; }
     if(emptyState){
       emptyState.textContent = 'Loading customer reviews…';
       emptyState.hidden = false;
@@ -3002,7 +3040,6 @@
       try{
         reviews = normalizeReviewResponse(data).filter(item => item.status === 'approved');
         reviewsLoadFailed = false;
-        releaseReviewSpace();
         render();
       } catch(error){
         failQuietly(error);
@@ -3013,13 +3050,11 @@
   /* A customer who just opened the store must never be greeted by a backend error.
      Nobody asked for anything here, so a failed load is logged for us and the section
      simply settles into its ordinary empty state: no toast, no error copy, and the
-     review form's note is left clean for the real submit flow to use. The reserved
-     space is still released, so the rest of the page does not stay pushed down. */
+     review form's note is left clean for the real submit flow to use. */
   function failQuietly(error){
     console.error('CardCastle: could not load customer reviews.', error);
     reviews = [];
     reviewsLoadFailed = true;
-    releaseReviewSpace();
     render();
   }
 
@@ -3077,18 +3112,27 @@
     return actorId;
   }
 
-  function startReviews(){
-    loadFromBackend();
+  /* Opening the carousel: build the cards, then let the likes and comments load.
+     Safe to call twice — the observer disconnects itself, and render() is idempotent. */
+  function openReviewCarousel(){
+    if(carouselReady) return;
+    carouselReady = true;
+    render();
     checkInteractionApi();
   }
-  /* Reviews sit far down the page: fetch them when the visitor gets close. */
+
+  /* The review list is one small request and it feeds the rating on the hero and on
+     every product card, which are the first things a visitor sees. So it is fetched
+     straight away. What waits for the visitor to come near is the expensive part:
+     building the review cards and asking the backend for their likes and comments. */
+  loadFromBackend();
   if(!('IntersectionObserver' in window) || /^#review-/.test(window.location.hash)){
-    startReviews();
+    openReviewCarousel();
   } else {
     const reviewsObserver = new IntersectionObserver(entries => {
       if(!entries.some(entry => entry.isIntersecting)) return;
       reviewsObserver.disconnect();
-      startReviews();
+      openReviewCarousel();
     }, {rootMargin:'1500px 0px'});
     reviewsObserver.observe(section);
   }
@@ -3620,6 +3664,11 @@
     const source = reviews.filter(r => String(r.status || r.Status || '').trim().toLowerCase() === 'approved');
     /* keep the per-product ratings on the game cards in sync with the real reviews */
     if(window.CardCastleProductRatings) window.CardCastleProductRatings.apply(source);
+    /* The ratings above sit at the top of the page and must be right as soon as the
+       answer arrives. Building the review cards is the expensive half, and it is for a
+       section far below, so it waits until the visitor is actually heading there. */
+    if(!carouselReady) return;
+    releaseReviewSpace();
     const visible = source.slice().reverse();
     const cards = visible.map(cardMarkup).join('');
     carousel.innerHTML = visible.length
@@ -4196,6 +4245,44 @@
         scrollFrame = false;
       });
     }, {passive:true});
+  })();
+</script>
+<script>
+  /* ---- pause the endless animations while they are off screen ----
+     Every animation on this page that loops forever lives in one of a few sections.
+     A loop that has scrolled away is still driving style recalculation and
+     compositing for something nobody can see, for as long as the visitor stays on
+     the page. Each host below is watched and paused the moment it leaves the
+     viewport, and resumed when it comes back, so the design is untouched.
+     One observer, one fixed set of elements: nothing here grows while scrolling. */
+  (function(){
+    if(!('IntersectionObserver' in window)) return;
+    var hosts = [];
+    ['.deck-stage','.deck-stack','#wallet-banner','#reviews-3d-carousel','.placeholder-pulse']
+      .forEach(function(selector){
+        document.querySelectorAll(selector).forEach(function(element){
+          if(hosts.indexOf(element) < 0) hosts.push(element);
+        });
+      });
+    if(!hosts.length) return;
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        entry.target.classList.toggle('cc-anim-paused', !entry.isIntersecting);
+      });
+    }, {rootMargin:'120px 0px'});
+    hosts.forEach(function(host){ observer.observe(host); });
+
+    /* A backgrounded tab keeps them running too on some engines. */
+    document.addEventListener('visibilitychange', function(){
+      var hidden = document.visibilityState === 'hidden';
+      hosts.forEach(function(host){
+        if(hidden) host.classList.add('cc-anim-paused');
+      });
+      if(!hidden){
+        /* Let the observer decide again rather than guessing which are on screen. */
+        hosts.forEach(function(host){ observer.unobserve(host); observer.observe(host); });
+      }
+    });
   })();
 </script>
   </body>
