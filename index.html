@@ -4084,6 +4084,76 @@
         "Let's Dig Deeper": ['images/d936127524df247c581052b6e65df571.avif','images/4bf42132-1781-4b7d-ad42-06191ea19a8a.avif','images/f26b92f0-5e43-4cf5-a6f5-2d90c96e8a33.avif','images/1c8c4e7d-deb2-4354-b0dd-84326b8794dc.avif','images/45c44f5e-170b-46df-8c46-0064285e7fd8.avif','images/fcd77fff-ed64-4b92-9694-219a6d638232.avif','images/6fa2ea19-b0d6-461c-8952-b4da8a744e14.avif','images/78e751a0-306d-40e0-b528-1b34ad7ee310.avif'],
         'How Well Do You Know Me?': ['images/7ed46f6f0197527e3167d2e1fe4d7c2b.jpg','images/9b6ae98a-071f-431b-b2c4-74587c42d7f1.avif','images/aad52cf9-beb2-4d3f-9e1a-653390d989ab.avif','images/70fdf363-c2a8-4747-a509-c78e1c157d90.avif','images/80795e69-2614-4a74-a2c8-aa405498c92d.avif','images/b659bced-4e9d-4de3-856a-73c1001a6f03.avif','images/90b79796-3e9c-4daf-ba89-126b31ee2cef.avif']
       };
+      /* ---- how many product photos stay decoded ----
+         A decoded photo costs width x height x 4 bytes no matter how small its file
+         is, so the 88% we saved on transfer buys nothing here: a 35 KB AVIF at
+         1000x1000 still costs about 3.8 MB of memory once drawn. The browser keeps
+         that for every card it has painted, so scrolling the grid once left all
+         twelve product photos decoded for the rest of the visit, and the total only
+         ever went up. Each card now gives its photo back when it is well clear of
+         the screen, and takes it again before it comes near.
+
+         Nothing moves when a photo leaves: .card-image-wrapper owns the box through
+         aspect-ratio, and .card-img is absolutely positioned inside it. The wrapper
+         is what gets watched, for the same reason — a released photo has no
+         intrinsic size and its own box would collapse. */
+      var lightMode = window.matchMedia('(max-width:860px),(hover:none) and (pointer:coarse)').matches;
+      /* Restore early, release late. The gap between the two is deliberate: with a
+         single boundary, a card sitting on it would drop and reload its photo on
+         every small scroll. A phone keeps less; a desktop has memory to spare and
+         keeps enough that cycling photos by hand stays instant. */
+      var RESTORE_MARGIN = lightMode ? '600px 0px' : '1200px 0px';
+      var RELEASE_MARGIN = lightMode ? '1400px 0px' : '3000px 0px';
+      var photoByWrapper = new Map();
+
+      function releasePhoto(image){
+        if(!image || !image.getAttribute('src')) return;
+        image.setAttribute('data-release-src', image.getAttribute('src'));
+        /* The alt goes with it. An <img> with no src but with alt text draws the
+           alt text where the photo was, which would be worse than a blank box. */
+        if(image.hasAttribute('alt')) image.setAttribute('data-release-alt', image.getAttribute('alt'));
+        image.setAttribute('alt', '');
+        image.removeAttribute('src');
+      }
+      function restorePhoto(image){
+        if(!image) return;
+        var held = image.getAttribute('data-release-src');
+        if(!held) return;
+        image.setAttribute('src', held);
+        image.removeAttribute('data-release-src');
+        if(image.hasAttribute('data-release-alt')){
+          image.setAttribute('alt', image.getAttribute('data-release-alt'));
+          image.removeAttribute('data-release-alt');
+        }
+      }
+      /* The single place that changes which photo a card shows, so that advancing a
+         carousel works the same whether the card is holding its photo right now or
+         has had it released. */
+      function setCardPhoto(image, url){
+        if(image.hasAttribute('data-release-src')) image.setAttribute('data-release-src', url);
+        else image.setAttribute('src', url);
+      }
+
+      var restoreObserver = null, releaseObserver = null;
+      if('IntersectionObserver' in window){
+        restoreObserver = new IntersectionObserver(function(entries){
+          entries.forEach(function(entry){
+            if(entry.isIntersecting) restorePhoto(photoByWrapper.get(entry.target));
+          });
+        }, {rootMargin:RESTORE_MARGIN});
+        releaseObserver = new IntersectionObserver(function(entries){
+          entries.forEach(function(entry){
+            if(!entry.isIntersecting) releasePhoto(photoByWrapper.get(entry.target));
+          });
+        }, {rootMargin:RELEASE_MARGIN});
+      }
+      function watchPhoto(wrapper, image){
+        if(!restoreObserver || !image) return;
+        photoByWrapper.set(wrapper, image);
+        restoreObserver.observe(wrapper);
+        releaseObserver.observe(wrapper);
+      }
+
       document.querySelectorAll('#game-grid .game-card').forEach(function(card){
         var title = card.querySelector('.card-title');
         var wrapper = card.querySelector('.card-image-wrapper');
@@ -4092,6 +4162,9 @@
         var image = wrapper.querySelector('.card-img');
         if(image) image.src = images[0];
         wrapper.setAttribute('data-images', JSON.stringify(images));
+        /* Before the early return below: the single-photo bundle card has no
+           carousel, but its photo is as heavy as any other and is released too. */
+        watchPhoto(wrapper, image);
         if(images.length < 2 || !image) return;
         var index = 0;
         var changeToken = 0;
@@ -4126,20 +4199,34 @@
           nextIndex = (nextIndex + images.length) % images.length;
           if(nextIndex === index) return;
           var token = ++changeToken;
-          var nextImage = new Image();
-          nextImage.onload = function(){
+          var url = images[nextIndex];
+          /* Exactly one photo is ever loaded ahead, and the loader is dropped the
+             moment it has done its job. Holding on to it would keep the photo the
+             card just left behind alive as well as the one it moved to. */
+          var preload = new Image();
+          var release = function(){
+            if(!preload) return;
+            preload.onload = preload.onerror = null;
+            preload.src = '';
+            preload = null;
+          };
+          preload.onload = function(){
+            release();
             if(token !== changeToken) return;
             image.style.opacity = '0.25';
             requestAnimationFrame(function(){
               if(token !== changeToken) return;
-              image.src = nextImage.src;
+              setCardPhoto(image, url);
               index = nextIndex;
               updateDots();
               requestAnimationFrame(function(){ if(token === changeToken) image.style.opacity = '1'; });
             });
           };
-          nextImage.onerror = function(){ if(token === changeToken){ image.style.opacity = ''; updateDots(); } };
-          nextImage.src = images[nextIndex];
+          preload.onerror = function(){
+            release();
+            if(token === changeToken){ image.style.opacity = ''; updateDots(); }
+          };
+          preload.src = url;
         };
         var swipeStart = null;
         var suppressClickUntil = 0;
