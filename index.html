@@ -2080,8 +2080,8 @@
                 <span class="product-rating" hidden></span>
               </div>
               <div class="card-price">
-                <del>699 DH</del>
-                <strong>549 DH</strong>
+                <del>596 DH</del>
+                <strong>499 DH</strong>
                 <span class="price-save">Choose 4 cards</span>
               </div>
               <span class="free-shipping-badge">Free shipping included</span>
@@ -2089,7 +2089,7 @@
                 <span class="tag">4 CARDS</span>
                 <span class="tag">YOUR CHOICE</span>
               </div>
-              <p class="card-desc">Choose any 4 card games from the collection and get your personalized pack for 549 DH.</p>
+              <p class="card-desc">Choose any 4 card games from the collection and get your personalized pack for 499 DH.</p>
               <a class="btn-order" href="#bundle-picker">Choose 4 cards<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </div>
@@ -2505,7 +2505,7 @@
   };
   const priceForCardCount = count => count <= 60 ? 149 : count <= 90 ? 159 : 169;
   const prices = Object.assign(
-    { 'The Royal Full Bundle':549 },
+    { 'The Royal Full Bundle':499 },
     Object.keys(cardCounts).reduce((result, name) => {
       result[name] = priceForCardCount(cardCounts[name]);
       return result;
@@ -2515,7 +2515,7 @@
     'Love Memories':199,'Love Whispers':199,'88 Great Conversation Starters':199,
     'Couple Connection Cards':199,'Couples Chat':199,'Soulmate Question Deck':199,
     'Date Night Code':199,'How Well Do You Know Me?':199,'Think Fast!':199,
-    'She Is':199,"Let's Dig Deeper":199,'The Royal Full Bundle':699
+    'She Is':199,"Let's Dig Deeper":199,'The Royal Full Bundle':596 /* four single decks at 149 */
   };
   /* Ratings are NOT stored here: they come from the real reviews backend
      (see window.CardCastleProductRatings below). Only category + badge are editorial. */
@@ -2713,7 +2713,7 @@
   const bundleChoices = Object.keys(prices).filter(name => name !== 'The Royal Full Bundle');
   const bundleBackdrop = document.createElement('div');
   bundleBackdrop.className = 'bundle-picker-backdrop';
-  bundleBackdrop.innerHTML = '<div class="bundle-picker" role="dialog" aria-modal="true" aria-labelledby="bundle-picker-title"><h3 id="bundle-picker-title">Build your 4-card pack</h3><p>Choose exactly 4 different card games for 549 DH.</p><div class="bundle-options">' + bundleChoices.map(name => '<label class="bundle-option"><input type="checkbox" value="' + name.replace(/"/g,'&quot;') + '"> <span>' + name + '</span></label>').join('') + '</div><div class="bundle-picker-error" aria-live="polite"></div><div class="bundle-picker-actions"><button type="button" class="btn btn-ghost" data-bundle-cancel>Cancel</button><button type="button" class="btn btn-primary" data-bundle-confirm>Add pack to cart</button></div></div>';
+  bundleBackdrop.innerHTML = '<div class="bundle-picker" role="dialog" aria-modal="true" aria-labelledby="bundle-picker-title"><h3 id="bundle-picker-title">Build your 4-card pack</h3><p>Choose exactly 4 different card games for 499 DH.</p><div class="bundle-options">' + bundleChoices.map(name => '<label class="bundle-option"><input type="checkbox" value="' + name.replace(/"/g,'&quot;') + '"> <span>' + name + '</span></label>').join('') + '</div><div class="bundle-picker-error" aria-live="polite"></div><div class="bundle-picker-actions"><button type="button" class="btn btn-ghost" data-bundle-cancel>Cancel</button><button type="button" class="btn btn-primary" data-bundle-confirm>Add pack to cart</button></div></div>';
   document.body.appendChild(bundleBackdrop);
   const bundleError = bundleBackdrop.querySelector('.bundle-picker-error');
   function closeBundlePicker(){bundleBackdrop.classList.remove('open');}
@@ -2724,7 +2724,7 @@
     const selected = Array.from(bundleBackdrop.querySelectorAll('input:checked')).map(input => input.value);
     if(selected.length !== 4){bundleError.textContent = 'Please choose exactly 4 cards.';return;}
     addItem('4-Card Pack: ' + selected.join(', '));
-    cart[cart.length - 1].price = 549;
+    cart[cart.length - 1].price = prices['The Royal Full Bundle'];
     closeBundlePicker();
     render();
   });
